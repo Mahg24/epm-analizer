@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: epm_analyzer_db
+    environment:
+      POSTGRES_USER: epm_user
+      POSTGRES_PASSWORD: epm_password
+      POSTGRES_DB: epm_analyzer
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U epm_user -d epm_analyzer"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: epm_analyzer_app
+    environment:
+      - PORT=3000
+      - DATABASE_URL=postgresql://epm_user:epm_password@db:5432/epm_analyzer?schema=public
+    ports:
+      - "3040:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "npx prisma migrate deploy && npm start"
+
+volumes:
+  postgres_data:
+    name: postgres_data

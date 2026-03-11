@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Factura {
+  id           String   @id @default(uuid())
+  contrato     String   
+  periodo      String   // Format: YYYY-MM
+  fecha_pago   DateTime?
+  total        Decimal  @db.Decimal(12, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  acueducto      Acueducto?
+  alcantarillado Alcantarillado?
+  energia        Energia?
+  gas            Gas?
+  aseo           AseoEnviaseo?
+
+  @@unique([contrato, periodo]) // A contract assumes only one bill per month
+}
+
+model Acueducto {
+  id        String  @id @default(uuid())
+  consumo   Decimal @db.Decimal(10, 2)
+  valor     Decimal @db.Decimal(12, 2)
+  facturaId String  @unique
+  factura   Factura @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+}
+
+model Alcantarillado {
+  id        String  @id @default(uuid())
+  consumo   Decimal @db.Decimal(10, 2)
+  valor     Decimal @db.Decimal(12, 2)
+  facturaId String  @unique
+  factura   Factura @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+}
+
+model Energia {
+  id        String  @id @default(uuid())
+  consumo   Decimal @db.Decimal(10, 2)
+  valor     Decimal @db.Decimal(12, 2)
+  facturaId String  @unique
+  factura   Factura @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+}
+
+model Gas {
+  id        String  @id @default(uuid())
+  consumo   Decimal @db.Decimal(10, 2)
+  valor     Decimal @db.Decimal(12, 2)
+  facturaId String  @unique
+  factura   Factura @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+}
+
+model AseoEnviaseo {
+  id        String  @id @default(uuid())
+  // Cleanliness typically does not have unit consumption, but aligning to the requirements it might or might just have 0
+  consumo   Decimal @db.Decimal(10, 2) 
+  valor     Decimal @db.Decimal(12, 2)
+  facturaId String  @unique
+  factura   Factura @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+}
